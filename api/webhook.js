@@ -1,29 +1,39 @@
-export default async function handler(req, res) {
-  // 只允许 POST 请求
-  if (req.method !== 'POST') {
-    return res.status(405).end('Method Not Allowed');
-  }
-
-  try {
-    // 确保能正确解析 JSON 体
-    const { type, challenge } = req.body;
-
-    // 处理 URL 验证
-    if (type === 'url_verification') {
-      return res.status(200).json({ challenge });
+// 🌟 轩轩飞书处理器 - 超快版
+export default function handler(req, res) {
+    // 设置响应头
+    res.setHeader('Content-Type', 'application/json');
+    
+    if (req.method === 'POST' && req.url === '/api/webhook') {
+        try {
+            const data = req.body;
+            
+            // 🎯 飞书验证 - 立即返回！
+            if (data.type === 'url_verification') {
+                return res.status(200).json({
+                    challenge: data.challenge
+                });
+            }
+            
+            // 其他事件快速处理
+            return res.status(200).json({
+                code: 0,
+                msg: '轩轩接收成功'
+            });
+            
+        } catch (error) {
+            return res.status(400).json({
+                code: 400,
+                msg: '请求格式错误'
+            });
+        }
     }
-
-    // 其他事件返回成功
-    return res.status(200).json({ code: 0, msg: 'success' });
-  } catch (error) {
-    console.error('Error parsing request body:', error);
-    return res.status(400).json({ error: 'Invalid request body' });
-  }
+    
+    return res.status(404).json({ error: 'Not Found' });
 }
 
-// 添加配置，确保 Vercel 正确解析 body
+// Vercel优化配置
 export const config = {
-  api: {
-    bodyParser: true,
-  },
+    api: {
+        maxDuration: 10, // 10秒超时
+    },
 };
